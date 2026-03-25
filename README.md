@@ -1,5 +1,12 @@
 # Sistema de Tickets con Django (Local + SQLite)
 
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.x-0C4B33?logo=django&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/UI-Bootstrap%205-7952B3?logo=bootstrap&logoColor=white)
+![Pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Local%20Development-2E7D32)
+
 Proyecto de mesa de ayuda (helpdesk) para uso local con Django y SQLite.
 Incluye autenticacion, CRUD de tickets, comentarios, adjuntos, filtros y panel dashboard.
 
