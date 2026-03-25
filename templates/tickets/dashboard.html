@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | SupportDesk{% endblock %}
+
+{% block content %}
+<section class="hero-panel p-4 p-lg-5 mb-4">
+    <h1 class="display-6 mb-2">Panel de Soporte</h1>
+    <p class="mb-0 text-white">Monitorea el estado general de tickets y atiende prioridades criticas de forma rapida.</p>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">Total</span>
+            <h2>{{ totals.total|default:0 }}</h2>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">Abiertos</span>
+            <h2>{{ totals.open_count|default:0 }}</h2>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">En progreso</span>
+            <h2>{{ totals.in_progress_count|default:0 }}</h2>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">Resueltos</span>
+            <h2>{{ totals.resolved_count|default:0 }}</h2>
+        </div>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h5 m-0">Tickets recientes</h2>
+        <a href="{% url 'ticket-list' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titulo</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Asignado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in latest_tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.title }}</td>
+                        <td><span class="badge-priority badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                        <td>{{ ticket.get_status_display }}</td>
+                        <td>{{ ticket.assigned_to|default:'Sin asignar' }}</td>
+                        <td><a href="{% url 'ticket-detail' ticket.pk %}" class="btn btn-sm btn-primary">Abrir</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center py-4">Aun no hay tickets registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

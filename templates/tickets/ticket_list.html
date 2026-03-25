@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Tickets | SupportDesk{% endblock %}
+
+{% block content %}
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1 class="h3 m-0">Tickets</h1>
+        <p class="text-muted m-0">Filtra y prioriza el trabajo del equipo de soporte.</p>
+    </div>
+    <a href="{% url 'ticket-create' %}" class="btn btn-primary">Crear ticket</a>
+</section>
+
+<section class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-12 col-md-4">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Buscar por titulo, descripcion o usuario">
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">Estado</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="priority" class="form-select">
+                    <option value="">Prioridad</option>
+                    {% for value, label in priority_choices %}
+                        <option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button class="btn btn-outline-primary" type="submit">Aplicar</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titulo</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Creador</th>
+                    <th>Asignado</th>
+                    <th>Actualizado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.title }}</td>
+                        <td><span class="badge-priority badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                        <td>{{ ticket.get_status_display }}</td>
+                        <td>{{ ticket.created_by }}</td>
+                        <td>{{ ticket.assigned_to|default:'Sin asignar' }}</td>
+                        <td>{{ ticket.updated_at|date:'d/m/Y H:i' }}</td>
+                        <td><a href="{% url 'ticket-detail' ticket.pk %}" class="btn btn-sm btn-primary">Ver</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="text-center py-4">No se encontraron tickets.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

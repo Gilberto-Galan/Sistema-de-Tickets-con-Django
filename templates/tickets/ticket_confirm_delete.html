@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Ticket | SupportDesk{% endblock %}
+
+{% block content %}
+<section class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-danger">Eliminar ticket #{{ ticket.id }}</h1>
+                <p>Esta accion no se puede deshacer. Se eliminara tambien su historial de comentarios y adjuntos.</p>
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button class="btn btn-danger" type="submit">Si, eliminar</button>
+                    <a href="{% url 'ticket-detail' ticket.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

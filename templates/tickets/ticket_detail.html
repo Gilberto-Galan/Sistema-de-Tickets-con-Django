@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Ticket #{{ ticket.id }} | SupportDesk{% endblock %}
+
+{% block content %}
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 m-0">Ticket #{{ ticket.id }}</h1>
+        <p class="text-muted m-0">{{ ticket.title }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'ticket-update' ticket.pk %}" class="btn btn-outline-primary">Editar</a>
+        <a href="{% url 'ticket-delete' ticket.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    </div>
+</section>
+
+<section class="row g-3 mb-3">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Descripcion</h2>
+                <p class="mb-0">{{ ticket.description|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Meta</h2>
+                <ul class="list-unstyled small m-0 d-grid gap-2">
+                    <li><strong>Estado:</strong> {{ ticket.get_status_display }}</li>
+                    <li><strong>Prioridad:</strong> {{ ticket.get_priority_display }}</li>
+                    <li><strong>Creador:</strong> {{ ticket.created_by }}</li>
+                    <li><strong>Asignado:</strong> {{ ticket.assigned_to|default:'Sin asignar' }}</li>
+                    <li><strong>Creado:</strong> {{ ticket.created_at|date:'d/m/Y H:i' }}</li>
+                    <li><strong>Actualizado:</strong> {{ ticket.updated_at|date:'d/m/Y H:i' }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h2 class="h6 m-0">Comentarios</h2></div>
+            <div class="card-body">
+                <div class="d-grid gap-3 mb-3">
+                    {% for comment in comments %}
+                        <article class="comment-block">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>{{ comment.author }}</strong>
+                                <small class="text-muted">{{ comment.created_at|date:'d/m/Y H:i' }}</small>
+                            </div>
+                            <p class="mb-0">{{ comment.body|linebreaks }}</p>
+                            {% if comment.is_internal %}
+                                <span class="badge text-bg-warning mt-2">Interno</span>
+                            {% endif %}
+                        </article>
+                    {% empty %}
+                        <p class="text-muted mb-0">No hay comentarios aun.</p>
+                    {% endfor %}
+                </div>
+
+                <form method="post" action="{% url 'ticket-add-comment' ticket.pk %}" class="d-grid gap-2">
+                    {% csrf_token %}
+                    {{ comment_form.as_p }}
+                    <button class="btn btn-primary" type="submit">Agregar comentario</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white"><h2 class="h6 m-0">Adjuntos</h2></div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush mb-3">
+                    {% for item in ticket.attachments.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <a href="{{ item.file.url }}" target="_blank" rel="noopener">{{ item.file.name|cut:'tickets/attachments/' }}</a>
+                            <small class="text-muted">{{ item.uploaded_by }}</small>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item px-0 text-muted">Sin archivos adjuntos.</li>
+                    {% endfor %}
+                </ul>
+
+                <form method="post" enctype="multipart/form-data" action="{% url 'ticket-add-attachment' ticket.pk %}" class="d-grid gap-2">
+                    {% csrf_token %}
+                    {{ attachment_form.as_p }}
+                    <button class="btn btn-outline-primary" type="submit">Subir archivo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
